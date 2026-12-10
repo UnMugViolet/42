@@ -1,0 +1,79 @@
+## Load .env
+def load_env(path)
+  return {} unless File.exist?(path)
+
+  File.readlines(path, chomp: true).each_with_object({}) do |line, vars|
+    line = line.strip
+    next if line.empty? || line.start_with?("#")
+
+    key, value = line.sub(/\Aexport\s+/, "").split("=", 2)
+    next if value.nil?
+
+    vars[key.strip] = value.strip.sub(/\A(["'])(.*)\1\z/, '\2')
+  end
+end
+
+DOTENV = load_env(File.join(__dir__, ".env"))
+K3S_TOKEN = DOTENV.fetch("K3S_TOKEN", "")
+abort "K3S_TOKEN is missing: add it to the .env file next to the Vagrantfile" if K3S_TOKEN.empty?
+
+## Config
+SERVER_NODE_NAME = "csolariS"
+SERVER_NODE_IP = "192.168.56.110"
+
+WORKER_NODE_NAME = "csolariSW"
+WORKER_NODE_IP = "192.168.56.111"
+
+MEMORY = "2048" # (For 42 computers use only 512)
+CPUS = "5"      # (For 42 computers use only 1)
+
+BOX = "debian/bookworm64"
+
+Vagrant.configure("2") do |config|
+  config.vm.box = BOX
+  config.vm.box_check_update = false
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = MEMORY
+    vb.cpus = CPUS
+  end
+
+  # Runs on both nodes
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    apt-get update -qq
+    apt-get install -qqy curl net-tools
+    echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh # Add /sbin to PATH for root user
+  SHELL
+
+  config.vm.define SERVER_NODE_NAME, primary: true do |server|
+    server.vm.hostname = SERVER_NODE_NAME
+    server.vm.network "private_network", ip: SERVER_NODE_IP, bridge: "eth1"
+    server.vm.provider("virtualbox") { |vb| vb.name = SERVER_NODE_NAME }
+
+    server.vm.provision "shell", env: {
+      "K3S_TOKEN" => K3S_TOKEN,
+      "K3S_KUBECONFIG_MODE" => "644",
+      "INSTALL_K3S_EXEC" => "server --node-ip=#{SERVER_NODE_IP} --flannel-iface=eth1"
+    }, inline: <<-SHELL
+      set -e
+      curl -sfL https://get.k3s.io | sh -
+    SHELL
+  end
+
+  config.vm.define WORKER_NODE_NAME do |worker|
+    worker.vm.hostname = WORKER_NODE_NAME
+    worker.vm.network "private_network", ip: WORKER_NODE_IP, bridge: "eth1"
+    worker.vm.provider("virtualbox") { |vb| vb.name = WORKER_NODE_NAME }
+
+    worker.vm.provision "shell", env: {
+      "K3S_URL" => "https://#{SERVER_NODE_IP}:6443",
+      "K3S_TOKEN" => K3S_TOKEN,
+      "INSTALL_K3S_EXEC" => "agent --node-ip=#{WORKER_NODE_IP} --flannel-iface=eth1"
+    }, inline: <<-SHELL
+      set -e
+      curl -sfL https://get.k3s.io | sh -
+    SHELL
+  end
+end

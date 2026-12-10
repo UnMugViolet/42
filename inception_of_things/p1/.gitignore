@@ -1,3 +1,2 @@
 .vagrant
-.token
-pass.*
+.env
