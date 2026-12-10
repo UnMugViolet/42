@@ -29,6 +29,7 @@ cd 42_pjaguin
 - **Philosophers**: Multithreading and synchronization problem.
 - **Pipex**: Recreate the single and multiple pipes in shell in C.
 - **Minishell**: Building a simple Unix shell.
+- **WebServ**: Create a fully functional web server using C++ [visit project here.](https://github.com/UnMugViolet/Webserv/) 
 
 ## 🎮 Graphics and Games
 - **Fract-ol**: Building fractols in C using the minilibx.
