@@ -35,3 +35,7 @@ CPP_module1/CPP01/ex06/harlFitler
 
 # Cub3D
 cub3d/cub3d
+cub3d/cub3D
+
+# Minishell
+minishell/libft
