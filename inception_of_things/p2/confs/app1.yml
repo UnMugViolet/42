@@ -1,0 +1,47 @@
+# Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app1
+  labels:
+    app: app1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        app: app1
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: app1
+        image: paulbouwer/hello-kubernetes:1.11
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "256Mi"
+        env: 
+        - name: MESSAGE
+          value: "Hello from app1"
+        ports:
+        - containerPort: 8080
+
+---
+
+# Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1
+spec:
+  selector:
+    app: app1
+  ports:
+  - port: 80
+    targetPort: 8080
