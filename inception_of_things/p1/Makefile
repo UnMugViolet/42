@@ -30,6 +30,9 @@ suspend: ## Suspends the Vagrant VMs
 destroy: ## Destroys the Vagrant VMs
 	@$(VAGRANT) destroy -f
 
+validate: ## Validates the Vagrantfile
+	@$(VAGRANT) validate
+
 re: ## Rebuilds the Vagrant VMs
 	@$(VAGRANT) destroy -f && $(MAKE) up
 
