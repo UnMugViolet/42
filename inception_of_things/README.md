@@ -5,7 +5,7 @@
 This is a 42 School System Administration and DevOps project introducing Kubernetes through **K3s**, **K3d**, **Vagrant**, and **Argo CD**. 
 
 Across three mandatory parts (and an optional bonus), this repository sets up:
-* **Part 1 (`p1`):** A two-node K3s cluster provisioned with Vagrant and VirtualBox (**one server node** and **one worker node**).
+* **Part 1 (`p1`):** A two-node K3s cluster provisioned with Vagrant and libvirt/KVM (**one server node** and **one worker node**).
 * **Part 2 (`p2`):** A single-node K3s server running three web applications routed by host headers via Ingress.
 * **Part 3 (`p3`):** A local Kubernetes cluster using K3d with continuous deployment managed by Argo CD and GitHub.
 * **Bonus (`bonus`):** Integration of a self-hosted local GitLab instance into the Part 3 K3d + Argo CD workflow.
@@ -34,10 +34,11 @@ Following the subject's submission guidelines, configuration files and scripts a
 
 ## Installation (Ubuntu Host)
 
-### 1. Install VirtualBox
+### 1. Install libvirt/KVM (x86_64 host with hardware virtualization)
 
 ```bash
-sudo apt update && sudo apt install -y virtualbox
+sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server
+sudo usermod -aG libvirt $USER   # then log out and back in
 ```
 
 ### 2. Install Vagrant
@@ -48,13 +49,16 @@ Install Vagrant from the official HashiCorp repository:
 wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install -y vagrant
+vagrant plugin install vagrant-libvirt
+echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.bashrc
 ```
 
 ### 3. Verify Installation
 
 ```bash
 vagrant --version
-vboxmanage --version
+vagrant plugin list
+virsh --connect qemu:///system list --all
 ```
 
 ## Usage

@@ -5,21 +5,21 @@ SERVER_NODE_IP = "192.168.56.110"
 MEMORY = "2048" # (For 42 computers use only 512)
 CPUS = "5"      # (For 42 computers use only 1)
 
-OS = "debian/bookworm64"
+OS = "debian/trixie64"
 
 Vagrant.configure("2") do |config|
   config.vm.box = OS
   config.vm.box_check_update = false
 
-	config.vm.provider "virtualbox" do |vb|
-		vb.memory = MEMORY	
-		vb.cpus = CPUS
+	config.vm.provider "libvirt" do |lv|
+		lv.memory = MEMORY
+		lv.cpus = CPUS
 	end
 
 	config.vm.define SERVER_NODE_NAME, primary: true do |server|
 		server.vm.hostname = SERVER_NODE_NAME
-		server.vm.network "private_network", ip: SERVER_NODE_IP, bridge: "eth1"
-		server.vm.provider("virtualbox") { |vb| vb.name = SERVER_NODE_NAME }
+		server.vm.network "private_network", ip: SERVER_NODE_IP
+		server.vm.provider("libvirt") { |lv| lv.title = SERVER_NODE_NAME }
 
 		server.vm.provision "shell", path: "scripts/install.sh",
 		env: {
