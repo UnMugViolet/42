@@ -2,35 +2,27 @@
 
 ## Description
 
-This is a 42 School System Administration and DevOps project introducing Kubernetes through **K3s**, **K3d**, **Vagrant**, and **Argo CD**. 
+This is a 42 School System Administration and DevOps project introducing
+Kubernetes through **K3s**, **K3d**, **Vagrant**, and **Argo CD**. The mandatory
+subject is divided into three parts:
 
-Across three mandatory parts (and an optional bonus), this repository sets up:
 * **Part 1 (`p1`):** A two-node K3s cluster provisioned with Vagrant and libvirt/KVM (**one server node** and **one worker node**).
 * **Part 2 (`p2`):** A single-node K3s server running three web applications routed by host headers via Ingress.
-* **Part 3 (`p3`):** A local Kubernetes cluster using K3d with continuous deployment managed by Argo CD and GitHub.
-* **Bonus (`bonus`):** Integration of a self-hosted local GitLab instance into the Part 3 K3d + Argo CD workflow.
+* **Part 3 (`p3`):** The target is a local Kubernetes cluster using K3d with continuous deployment managed by Argo CD and GitHub; implementation is not yet present in this checkout.
 
-## Project Structure
+## Detailed guides
 
-Following the subject's submission guidelines, configuration files and scripts are organized at the root of the repository:
+Each part's README contains its procedure, Kubernetes concepts, and useful
+commands:
 
-```text
-.
-├── p1/
-│   ├── Vagrantfile          # Provisions <login>S (192.168.56.110) and <login>SW (192.168.56.111)
-│   └── Makefile             # Makefile for managing the Vagrant VMs and K3s cluster
-├── p2/
-│   ├── Vagrantfile          # Provisions single server VM <login>S (192.168.56.110)
-│   └── confs/               # Kubernetes manifests (Deployments, Services, Ingress)
-│   └── Makefile             # Makefile for managing the Vagrant VM, K3s cluster of three applications
-├── p3/
-│   ├── scripts/             # Installation script for Docker, K3d, kubectl, and Argo CD
-│   └── confs/               # K3d, Argo CD, and namespace configuration manifests
-└── bonus/                   # (Optional) Local GitLab + K3d + Argo CD setup
-    ├── confs/               # GitLab, K3d, and Argo CD and dummy application manifests
-│   └── Makefile             # Makefile for managing the Vagrant VM, Gitlab, K3d cluster, and Argo CD
+- [P1 — K3s and Vagrant](p1/README.md)
+- [P2 — K3s and three applications](p2/README.md)
+- [P3 — K3d and Argo CD](p3/README.md)
 
-```
+The `p1`, `p2`, and `p3` directories are at the repository root, as required by
+the subject. P1 and P2 contain their configurations and scripts. P3 still needs
+to be completed: its README describes the expected steps, but its deployment
+scripts and manifests are not present yet.
 
 ## Installation (Ubuntu Host)
 
@@ -87,9 +79,7 @@ curl 192.168.56.110
 ```
 
 ### Part 3: K3d and Argo CD
-Sets up a K3d cluster without Vagrant, creating the `argocd` and `dev` namespaces to continuously sync application versions (`v1` / `v2`) from GitHub:
-
-```bash
-cd p3
-# Run your setup script to install dependencies and initialize the cluster
-```
+The intended setup uses K3d without Vagrant, with `argocd` and `dev` namespaces
+and an application continuously synchronized from GitHub. The implementation is
+not yet present; see the [P3 guide](p3/README.md) for the requirements and
+planned verification commands.
