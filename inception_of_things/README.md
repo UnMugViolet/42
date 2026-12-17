@@ -29,8 +29,8 @@ scripts and manifests are not present yet.
 ### 1. Install libvirt/KVM (x86_64 host with hardware virtualization)
 
 ```bash
-sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server make
-sudo usermod -aG libvirt $USER   # then log out and back in
+sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server make build-essential
+sudo usermod -aG kvm,libvirt $USER   # then log out and back in
 ```
 
 ### 2. Install Vagrant
@@ -38,11 +38,11 @@ sudo usermod -aG libvirt $USER   # then log out and back in
 Install Vagrant from the official HashiCorp repository:
 
 ```bash
-wget -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+curl -O - https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install -y vagrant
 vagrant plugin install vagrant-libvirt
-echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.bashrc
+echo 'export VAGRANT_DEFAULT_PROVIDER=libvirt' >> ~/.zshrc
 ```
 
 ### 3. Verify Installation

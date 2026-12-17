@@ -2,8 +2,8 @@
 SERVER_NODE_NAME = "csolariS"
 SERVER_NODE_IP = "192.168.56.110"
 
-MEMORY = "2048" # (For 42 computers use only 512)
-CPUS = "5"      # (For 42 computers use only 1)
+MEMORY = "512" # (For 42 computers use only 512)
+CPUS = "1"      # (For 42 computers use only 1)
 
 OS = "debian/trixie64"
 
