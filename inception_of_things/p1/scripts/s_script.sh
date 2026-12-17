@@ -6,7 +6,7 @@ apt-get update -qq&& apt-get install -qqy curl net-tools
 
 curl -sfL https://get.k3s.io | sh -
 
-# Add /sbin to PATH for root user
+# Add /sbin to PATH for root user otherwise `ifconfig eth1` will not work
 echo 'export PATH=$PATH:/sbin' > /etc/profile.d/sbin.sh
 
 token_file=/var/lib/rancher/k3s/server/node-token

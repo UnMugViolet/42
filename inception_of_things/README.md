@@ -37,7 +37,7 @@ Following the subject's submission guidelines, configuration files and scripts a
 ### 1. Install libvirt/KVM (x86_64 host with hardware virtualization)
 
 ```bash
-sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server
+sudo apt update && sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-dev nfs-kernel-server make
 sudo usermod -aG libvirt $USER   # then log out and back in
 ```
 
